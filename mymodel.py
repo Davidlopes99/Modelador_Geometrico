@@ -1,4 +1,5 @@
 import json
+from math import isfinite
 from geometry.point import Point
 
 class MyPoint:
@@ -141,6 +142,9 @@ class MyModel:
             file.close()
 
     def calcMesh(self, h_model, radius):
+        if not isfinite(radius) or radius <= 0:
+            raise ValueError("Mesh radius must be finite and greater than zero")
+
         self.radius = radius
         self.mesh = []
         self.connect = []

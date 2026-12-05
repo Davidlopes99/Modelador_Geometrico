@@ -1,4 +1,4 @@
-import sys
+from math import isfinite
 from PyQt5.QtCore import *
 from PyQt5.QtWidgets import *
 
@@ -29,9 +29,17 @@ class TextBox(QWidget):
     
     def onConfClicked(self):
         try:
-            self.r_value = float(self.boxR.text())
-        except:
-            self.r_value = 1.0
+            radius = float(self.boxR.text())
+        except ValueError:
+            radius = 0.0
+
+        if not isfinite(radius) or radius <= 0:
+            QMessageBox.warning(self, "Raio inválido", "Informe um número finito maior que zero.")
+            self.boxR.setFocus()
+            self.boxR.selectAll()
+            return
+
+        self.r_value = radius
         self.okClicked = True
         self.boxR.setText(str(self.r_value))
         self.close()
