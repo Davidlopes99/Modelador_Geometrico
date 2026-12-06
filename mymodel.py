@@ -1,5 +1,5 @@
 import json
-from math import isfinite
+from math import ceil, isfinite
 from geometry.point import Point
 
 class MyPoint:
@@ -100,7 +100,7 @@ class MyModel:
                 ymin = min(self.curves[0].getP1().getY(),self.curves[0].getP2().getY())
                 ymax = max(self.curves[0].getP1().getY(),self.curves[0].getP2().getY())
 
-            for i in range(1,len(self.curves)):
+            for i in range(len(self.curves)):
                 temp_xmin = min(self.curves[i].getP1().getX(),self.curves[i].getP2().getX())
                 temp_xmax = max(self.curves[i].getP1().getX(),self.curves[i].getP2().getX())
                 temp_ymin = min(self.curves[i].getP1().getY(),self.curves[i].getP2().getY())
@@ -117,104 +117,86 @@ class MyModel:
 
         return xmin,xmax,ymin,ymax
     
-    def findNH(self, x, y):
-        try:
-            return (self.mesh.index([x, y, 0, 0]) + 1)
-        except:
-            return 0
+    def clear_mesh(self):
+        self.mesh, self.connect, self.forces, self.restrs = [], [], [], []
 
-    
-    def saveMesh(self, N, mass, kspr, h):
-        coords_subset = [[p[0], p[1]] for p in self.mesh]
+    def meshDocument(self):
+        return {
+            "connection_map": self.connect,
+            "forces": self.forces,
+            "restrs": self.restrs,
+            "coords": [[p[0], p[1]] for p in self.mesh],
+        }
 
-        if len(coords_subset) > 0: 
-            file = open("input.json", "w")
-            print(len(self.connect))
-
-            entities = {
-                'connection_map': self.connect,
-                'forces': self.forces,
-                'restrs': self.restrs,
-                'coords': coords_subset,
-            }
-
-            json.dump(entities, file, indent=4)
-            file.close()
+    def saveMesh(self, N=None, mass=None, kspr=None, h=None, *, path="input.json"):
+        if not self.mesh:
+            raise ValueError("Generate a non-empty mesh before exporting.")
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(self.meshDocument(), file, indent=2, allow_nan=False)
+            file.write("\n")
 
     def calcMesh(self, h_model, radius):
         if not isfinite(radius) or radius <= 0:
-            raise ValueError("Mesh radius must be finite and greater than zero")
+            raise ValueError("Mesh radius must be finite and greater than zero.")
+
+        points, connections, ids = [], [], {}
+        remaining = 100_000
+        for patch in ([] if h_model.isEmpty() else h_model.getPatches()):
+            boundary = patch.getPoints()
+            if len(boundary) < 3:
+                continue
+            xs = [point.getX() for point in boundary]
+            ys = [point.getY() for point in boundary]
+            left, bottom = min(xs), min(ys)
+            span_x, span_y = (max(xs) - left) / radius, (max(ys) - bottom) / radius
+            if not isfinite(span_x) or not isfinite(span_y):
+                raise ValueError("The spacing is too small for this boundary.")
+            if max(span_x, span_y) > remaining:
+                raise ValueError("Increase the spacing. The grid can test at most 100,000 positions.")
+            width, height = ceil(span_x), ceil(span_y)
+            remaining -= width * height
+            if remaining < 0:
+                raise ValueError("Increase the spacing. The grid can test at most 100,000 positions.")
+            if (width > 1 and left + radius == left) or (height > 1 and bottom + radius == bottom):
+                raise ValueError("The spacing is below coordinate precision.")
+
+            cells = {}
+            for i in range(width):
+                for j in range(height):
+                    point = (left + i * radius, bottom + j * radius)
+                    if not patch.isPointInside(Point(*point)):
+                        continue
+                    node_id = ids.get(point)
+                    if node_id is None:
+                        node_id = len(points) + 1
+                        ids[point] = node_id
+                        points.append([*point, 0, 0])
+                        connections.append({})
+                    cells[i, j] = node_id
+                    for previous, direction in (((i - 1, j), "west"), ((i, j - 1), "south")):
+                        other = cells.get(previous)
+                        if not other or other == node_id:
+                            continue
+                        reverse = "east" if direction == "west" else "north"
+                        current_links, other_links = connections[node_id - 1], connections[other - 1]
+                        if direction not in current_links and reverse not in other_links:
+                            current_links[direction], other_links[reverse] = other, node_id
 
         self.radius = radius
-        self.mesh = []
-        self.connect = []
-        self.forces = []
-        self.restrs = []
-        if not (h_model.isEmpty()):
-            patches = h_model.getPatches()
-            for pat in patches:
-                pts = pat.getPoints()
-
-                xmin = pts[0].getX()
-                xmax = xmin
-                ymin = pts[0].getY()
-                ymax = ymin
-                for i in range(1,len(pts)):
-                    if pts[i].getX() < xmin:
-                        xmin = pts[i].getX()
-                    if pts[i].getX() > xmax:
-                        xmax = pts[i].getX()
-                    if pts[i].getY() < ymin:
-                        ymin = pts[i].getY()
-                    if pts[i].getY() > ymax:
-                        ymax = pts[i].getY()
-
-                coord_x = []
-                coord_y = []
-                delta = radius
-
-                while xmin < xmax:
-                    coord_x.append(xmin)
-                    xmin += delta 
-                while ymin < ymax:
-                    coord_y.append(ymin)
-                    ymin += delta
-                
-                for x in coord_x:
-                    for y in coord_y:
-                        if pat.isPointInside(Point(x, y)): self.mesh.append([x, y, 0, 0])
-                
-                for i in range(len(self.mesh)): 
-                    p1 = self.findNH(self.mesh[i][0] - delta, self.mesh[i][1])
-                    p2 = self.findNH(self.mesh[i][0], self.mesh[i][1] - delta)
-                    p3 = self.findNH(self.mesh[i][0], self.mesh[i][1] + delta)
-                    p4 = self.findNH(self.mesh[i][0] + delta, self.mesh[i][1])
-
-                    c = min(1, p1) + min(1, p2) + min(1, p3) + min(1, p4)
-                    self.connect.append([c] + sorted([p1, p2, p3, p4], reverse=True))
-                    self.forces.append([0, 0])
-                    self.restrs.append([0.0, 0.0])
-
-                
+        self.mesh = points
+        self.connect = [[len(node), *sorted(node.values(), reverse=True), *([0] * (4 - len(node)))]
+                        for node in connections]
+        self.forces = [[0, 0] for _ in points]
+        self.restrs = [[0.0, 0.0] for _ in points]
 
     def setForces(self, fence_model, x_force, y_force):
-        if self.mesh != []:
-            if not (fence_model.isEmpty()):
-                patches = fence_model.getPatches()
-                print(len(patches))
-                i = 0
-                for p in self.mesh:
-                    if self.isPointInsideAPat(Point(p[0], p[1]), patches):
-                        self.forces[i][0], self.forces[i+1][0] = x_force, y_force
-                    else:
-                        self.forces[i][0], self.forces[i+1][0] = 0, 0
-                    
-                    i += 2
-
+        patches = fence_model.getPatches() if not fence_model.isEmpty() else []
+        for i, p in enumerate(self.mesh):
+            self.forces[i] = [x_force, y_force] if self.isPointInsideAPat(Point(*p[:2]), patches) else [0, 0]
         fence_model.clearAll()
 
     def isPointInsideAPat(self, p, patches):
-        return True in [pat.isPointInside(p) for pat in patches]
+        return any(pat.isPointInside(p) for pat in patches)
 
     def setCondition(self, fence_model, dir_value, neu_value):
         if self.mesh != []:
@@ -231,19 +213,8 @@ class MyModel:
         fence_model.clearAll()
 
     def setRestr(self, fence_model):
-        if self.mesh != []:
-            if not (fence_model.isEmpty()):
-                patches = fence_model.getPatches()
-                print(len(patches))
-                i = 0
-                for p in self.mesh:
-                    if self.isPointInsideAPat(Point(p[0], p[1]), patches):
-                        self.restrs[i], self.restrs[i+1] = 1, 1
-                    else:
-                        self.restrs[i], self.restrs[i+1] = 0, 0
-                    
-                    i += 2
-
+        patches = fence_model.getPatches() if not fence_model.isEmpty() else []
+        for i, p in enumerate(self.mesh):
+            locked = int(self.isPointInsideAPat(Point(*p[:2]), patches))
+            self.restrs[i] = [locked, locked]
         fence_model.clearAll()
-
-

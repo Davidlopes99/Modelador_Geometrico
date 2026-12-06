@@ -1,4 +1,4 @@
-name: Python checks
+name: Modeler checks
 
 on:
   push:
@@ -9,17 +9,55 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  geometry-and-browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Compile Python sources
-        run: python -m compileall -q .
-      - name: Run geometry model tests
-        run: python -m unittest discover -v
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Compile Python and test geometry
+        run: |
+          python -m compileall -q .
+          python -m unittest discover -v
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+
+  windows-package:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - run: python -m pip install -r requirements-build.txt
+      - name: Build local distribution candidate
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
+      - name: Verify checksum and unpacked runtime
+        shell: pwsh
+        run: |
+          $archive = 'dist/GeometricModeler-Windows-x64.zip'
+          $expected = ((Get-Content 'dist/SHA256SUMS.txt') -split ' ')[0]
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant() -ne $expected) {
+            throw 'SHA-256 mismatch'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath dist/unpacked
+          $bundle = 'dist/unpacked/GeometricModeler'
+          foreach ($file in @('GeometricModeler.exe','_internal/python312.dll','_internal/docs/presets.json','_internal/PyQt5/Qt5/plugins/platforms/qwindows.dll','PACKAGING.md')) {
+            if (!(Test-Path -LiteralPath "$bundle/$file")) { throw "Missing $file" }
+          }

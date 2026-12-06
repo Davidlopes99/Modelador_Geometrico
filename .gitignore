@@ -2,3 +2,10 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+build/
+dist/
+*.spec
+node_modules/
+test-results/
+playwright-report/

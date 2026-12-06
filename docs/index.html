@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="Generate and inspect a planar grid mesh with the browser companion to the Geometric Modeler.">
+  <title>Geometric Modeler · Mesh Explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#viewer">Skip to mesh viewer</a>
+  <header class="top frame">
+    <div class="brand"><span aria-hidden="true" class="mark">⌗</span><span>Geometric Modeler</span></div>
+    <a href="https://github.com/Davidlopes99/Modelador_Geometrico">Source on GitHub ↗</a>
+  </header>
+  <main class="frame">
+    <section class="intro">
+      <p class="eyebrow">Computational geometry</p>
+      <h1>Mesh Explorer</h1>
+      <p>Turn a polygon outline into a structured grid. Inspect its connections and export the resulting mesh as JSON.</p>
+    </section>
+    <div class="workbench">
+      <section class="panel" aria-labelledby="control-title">
+        <h2 id="control-title">Geometry</h2>
+        <label for="preset">Outline</label>
+        <select id="preset"></select>
+        <div id="custom" hidden>
+          <label for="points">Polygon coordinates</label>
+          <textarea id="points" rows="5" spellcheck="false" aria-describedby="points-help">0, 0
+10, 0
+10, 6
+0, 6</textarea>
+          <p id="points-help" class="hint">One X, Y pair per line. The last vertex connects to the first.</p>
+        </div>
+        <label for="spacing">Grid spacing</label>
+        <input id="spacing" type="number" min="0.000001" step="any" inputmode="decimal" aria-describedby="spacing-help">
+        <p class="hint" id="spacing-help">Distance between grid samples. Smaller steps produce more vertices.</p>
+        <form id="generate-form">
+          <button type="submit" class="primary">Generate mesh</button>
+        </form>
+        <label class="toggle"><input type="checkbox" id="wire" checked> Show vertices and connections</label>
+        <label class="toggle"><input type="checkbox" id="triangles"> Show surface triangles</label>
+        <button type="button" id="download">Export mesh JSON</button>
+        <p id="status" role="status" class="status"></p>
+      </section>
+      <section class="viewer" id="viewer" aria-labelledby="view-title" tabindex="-1">
+        <div class="viewer-head">
+          <h2 id="view-title">Mesh viewport</h2>
+          <div class="views" aria-label="Camera controls">
+            <button id="top" type="button">Top view</button>
+            <button id="reset" type="button">Reset view</button>
+            <button id="minus" type="button" aria-label="Zoom out">−</button>
+            <button id="plus" type="button" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <canvas id="canvas" tabindex="0" aria-label="Interactive view of a planar mesh" aria-describedby="camera-help"></canvas>
+        <dl class="metrics" aria-label="Mesh metrics">
+          <div><dt>Vertices</dt><dd id="vertices">–</dd></div>
+          <div><dt>Connections</dt><dd id="edges">–</dd></div>
+          <div><dt>Planar faces</dt><dd id="faces">–</dd></div>
+        </dl>
+      </section>
+    </div>
+    <p class="hint camera-help" id="camera-help">Drag or use arrow keys to orbit. Scroll or use + and − to zoom. Top view restores the original XY plane.</p>
+    <section class="method" aria-labelledby="method-title">
+      <h2 id="method-title">How the mesh is made</h2>
+      <p>Each region is sampled on an XY grid. A horizontal ray classifies a sample as inside or outside. Retained samples connect to their north, south, east and west neighbors on that grid.</p>
+      <p>The browser companion adapts the desktop mesh algorithm to JavaScript. Camera rotation only changes the view. Surface triangles are a visualization of the outline and are separate from the exported node graph.</p>
+    </section>
+  </main>
+  <footer class="frame">Based on a Scientific Programming project at Universidade Federal Fluminense (UFF).</footer>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

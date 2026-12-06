@@ -1,0 +1,9 @@
+{
+  "name": "geometric-modeler-checks",
+  "private": true,
+  "scripts": {
+    "test": "node --test mesh.test.mjs",
+    "test:browser": "node --test browser.test.mjs"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}

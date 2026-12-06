@@ -4,43 +4,7 @@ from compgeom.compgeom import CompGeom
 class Tesselation:
     @staticmethod
     def triangleParing(_p):
-        triangs = []
-        pn = len(_p)
-        left = []  # left neighbor indices
-        right = []  # right neighbor indices
-        isPolyPt = []
-
-        for i in range(0, pn):
-            # initialization
-            left.append(((i-1) + pn) % pn)
-            right.append(((i+1) + pn) % pn)
-            isPolyPt.append(True)
-
-        i = pn-1  # counter
-
-        while len(triangs) < (pn-2):
-
-            i = right[i]
-            if (Tesselation.ear_Q(left[i], i, right[i], _p, isPolyPt)):
-                # Original implementation (SKIENA & REVILLA, 2002):
-                # add_triangle(t,l[i],i,r[i],p);
-                tri = [None, None, None]
-
-                tri[0] = left[i]
-                tri[1] = i
-                tri[2] = right[i]
-                triangs.append(tri)
-                isPolyPt[i] = False
-
-                # update left and right neighbor lists
-                left[right[i]] = left[i]
-                right[left[i]] = right[i]
-
-        del right
-        del left
-        del isPolyPt
-
-        return triangs
+        return Tesselation.tessellate(_p)
 
     # Original implementation (SKIENA & REVILLA, 2002)
     # creates a ear for the hull

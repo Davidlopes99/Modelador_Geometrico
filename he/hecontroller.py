@@ -1,5 +1,4 @@
 from geometry.segments.segment import Segment
-from OpenGL.error import Error
 from he.topologyOperators.MEF_KEF import MEF, KEF
 from he.topologyOperators.MVFS_KVFS import MVFS, KVFS
 from he.topologyOperators.MEKR_KEMR import MEKR, KEMR
@@ -966,7 +965,7 @@ class HeController:
                 self.undoredo.clearRedo()
             else:
                 self.undoredo.endOperation()
-            raise Error
+            raise ValueError("Could not split the segment at this intersection.")
 
         # insert and remove entities in model data structure
         removeEdge = RemoveEdge(_split_edge, self.hemodel)
@@ -1020,7 +1019,7 @@ class HeController:
                     self.undoredo.clearRedo()
                 else:
                     self.undoredo.endOperation()
-                raise Error
+                raise ValueError("Could not insert the segment into the current topology.")
 
             # get end vertex and increment
             end_point = points.pop(0)

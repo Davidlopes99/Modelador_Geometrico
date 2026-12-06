@@ -1,15 +1,19 @@
 import sys
-from mywindow import *
+
+from PyQt5.QtWidgets import QApplication
+
+from mywindow import MyWindow
+
 
 def main():
-    app = QApplication(sys.argv)
-    gui = MyWindow()
+    app = QApplication(sys.argv[:1])
+    window = MyWindow()
+    window.show()
+    if len(sys.argv) == 3 and sys.argv[1] == "--smoke-test":
+        from desktop_smoke import schedule_smoke
+        schedule_smoke(app, window, sys.argv[2])
+    return app.exec_()
 
-    gui.setGeometry(100, 100, 800, 600)
-    gui.setStyleSheet("background-color: #1E1E1E; color: #FFFFFF; font-size: 16px;")
 
-    gui.show()
-    sys.exit(app.exec_())
-
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    sys.exit(main())
