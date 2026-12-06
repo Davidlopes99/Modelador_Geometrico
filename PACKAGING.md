@@ -18,4 +18,4 @@ Use Windows x64 and Python 3.12. Create a fresh virtual environment, install `re
 - The PyQt5 wheel is provided under GPLv3. Riverbank also offers a commercial license. Qt supplied with the GPL wheels is under LGPL terms. PyOpenGL uses a BSD-style license. PyInstaller's bootloader exception does not replace the other packages' license terms.
 - Before shipping under the GPL route, confirm all required permissions and compatible licensing, include applicable notices and license texts, provide corresponding source where required (including applicable bundled components), and review the LGPL requirements for Qt. The private candidate and its checksum are for validation only.
 
-[Riverbank PyQt licensing](https://www.riverbankcomputing.com/software/pyqt/intro/) · [PyInstaller license exception](https://pyinstaller.org/en/stable/license.html) · [PyOpenGL license](https://pyopengl.sourceforge.net/documentation/license.html)
+[Riverbank PyQt licensing](https://www.riverbankcomputing.com/software/pyqt/intro/) · [PyInstaller license exception](https://pyinstaller.org/en/stable/license.html) · [PyOpenGL license](https://github.com/mcfletch/pyopengl/blob/master/license.txt)
