@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt /tmp/requirements-modeler.txt
 RUN pip install --no-cache-dir -r /tmp/requirements-modeler.txt \
     && useradd --create-home --uid 10001 modeler \
+    && install -d -m 1777 /tmp/.X11-unix \
     && install -d -o modeler -g modeler /session
 
 COPY academic /opt/academic

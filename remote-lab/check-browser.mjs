@@ -13,8 +13,10 @@ try {
   const canvas = page.locator("canvas");
   await canvas.waitFor({ timeout: 45000 });
   await poll(async () => canvas.evaluate(element => {
-    const rgba = element.getContext("2d").getImageData(10, 70, 1, 1).data;
-    return element.width >= 900 && rgba[3] > 0 && rgba.slice(0, 3).some(channel => channel > 0);
+    if (element.width < 900) return false;
+    const rgba = element.getContext("2d").getImageData(85, 8, 1, 1).data;
+    // The untouched OpenGL canvas is black. The Qt toolbar above it is charcoal.
+    return rgba[3] > 0 && rgba[0] > 0 && rgba[0] < 100;
   }));
   console.log("Qt framebuffer ready after ms:", Math.round(performance.now() - begin));
   const before = await canvas.screenshot();
