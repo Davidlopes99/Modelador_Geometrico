@@ -154,6 +154,7 @@ class Broker:
                 writer.close()
                 with suppress(ConnectionError):
                     await writer.wait_closed()
+            await self.close_session(session)
 
 
 def verify_origin(request):
