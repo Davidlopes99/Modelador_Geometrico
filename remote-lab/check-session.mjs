@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const origin = "http://127.0.0.1:6080";
+const origin = process.env.MODELER_URL || "http://127.0.0.1:6080";
 const artifactFolder = "modeler-render-report";
 for (let attempt = 0; attempt < 40; attempt++) {
   try {
@@ -11,7 +11,7 @@ for (let attempt = 0; attempt < 40; attempt++) {
   await new Promise(resolve => setTimeout(resolve, 500));
 }
 await mkdir(artifactFolder, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.MODELER_BROWSER });
 try {
   const viewport = { width: 1100, height: 1150 };
   const page = await browser.newPage({ viewport, acceptDownloads: true });
@@ -62,14 +62,23 @@ try {
   await page.waitForTimeout(650);
   await page.screenshot({ path: artifactFolder + "/modelador-raio-linux.png", fullPage: true });
   await page.keyboard.press("Control+a");
-  await page.keyboard.type("100");
+  await page.keyboard.type("95");
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(1600);
+  await page.waitForFunction(() => {
+    const element = document.querySelector("#display canvas");
+    const pixels = element.getContext("2d").getImageData(290, 250, 280, 110).data;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 2] > 180 && pixels[i] < 30 && pixels[i + 1] < 30) return true;
+    }
+    return false;
+  });
   await page.screenshot({ path: artifactFolder + "/modelador-linux-novnc.png", fullPage: true });
   await page.mouse.click(...await at(65, 20));
   const downloading = page.waitForEvent("download", { timeout: 10_000 });
   downloading.catch(() => {});
+  const exportResponse = page.waitForResponse(response => response.url().endsWith("/session/export"));
   await page.getByRole("button", { name: "Baixar JSON" }).click();
+  assert.equal((await exportResponse).status(), 200);
   const exportFile = JSON.parse(await readFile(await (await downloading).path(), "utf8"));
   assert.ok(exportFile.coords.length > 10);
   assert.equal(exportFile.coords.length, exportFile.connection_map.length);

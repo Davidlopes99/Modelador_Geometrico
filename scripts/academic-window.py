@@ -3,11 +3,12 @@
 import os
 from math import ceil, isfinite
 from pathlib import Path
+import subprocess
 import sys
 
 from OpenGL.GL import GL_RENDERER, glGetString
 from PyQt5.QtGui import QIcon
-from PyQt5.QtCore import QTimer
+from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtWidgets import QAction, QApplication, QMessageBox, QToolBar
 
 
@@ -25,7 +26,8 @@ for action in window.findChildren(QAction):
     if icon:
         action.setIcon(QIcon(str(project / "icons" / icon)))
 
-if os.environ.get("MODELER_PUBLIC_SESSION") == "1":
+public_session = os.environ.get("MODELER_PUBLIC_SESSION") == "1"
+if public_session:
     original_calc = window.model.calcMesh
 
     def bounded_mesh(model, step):
@@ -45,10 +47,14 @@ if os.environ.get("MODELER_PUBLIC_SESSION") == "1":
         original_calc(model, step)
 
     window.model.calcMesh = bounded_mesh
+    window.textBox.setParent(window, Qt.Widget)
+    window.textBox.setStyleSheet("background: #eeeeee; color: #1e1e1e;")
     window.textBox.r_value = 100.0
     window.textBox.boxR.setText("100")
     window.textBox.move(30, 60)
     window.textBox.boxR.returnPressed.connect(window.textBox.onConfClicked)
+    window.textBox.boxR.returnPressed.connect(window.canvas.update)
+    window.textBox.b1.clicked.connect(window.canvas.update)
     toolbar = window.findChild(QToolBar)
     toolbar.actionTriggered.disconnect(window.tbpressed)
 
@@ -57,12 +63,15 @@ if os.environ.get("MODELER_PUBLIC_SESSION") == "1":
             window.model.saveMesh(600, 7850, 210000000000.0, 0.00004)
         else:
             window.tbpressed(action)
+            window.textBox.raise_()
             window.textBox.boxR.setFocus()
             window.textBox.boxR.selectAll()
 
     toolbar.actionTriggered.connect(handle_action)
 window.show()
 app.processEvents()
+if public_session:
+    subprocess.run(["xdotool", "windowfocus", str(int(window.winId()))], check=True)
 assert window.canvas.isValid(), "OpenGL context creation failed"
 window.canvas.makeCurrent()
 print("OpenGL:", glGetString(GL_RENDERER).decode(), flush=True)
