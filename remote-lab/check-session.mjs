@@ -13,7 +13,7 @@ for (let attempt = 0; attempt < 40; attempt++) {
 await mkdir(artifactFolder, { recursive: true });
 const browser = await chromium.launch();
 try {
-  const viewport = { width: 1100, height: 920 };
+  const viewport = { width: 1100, height: 1150 };
   const page = await browser.newPage({ viewport, acceptDownloads: true });
   const second = await browser.newPage({ viewport });
   const errors = [];
@@ -37,17 +37,17 @@ try {
     const pixel = element.getContext("2d").getImageData(85, 8, 1, 1).data;
     return pixel[3] > 0 && pixel[0] > 0 && pixel[0] < 100;
   });
-  const box = await canvas.boundingBox();
-  function at(x, y) {
+  async function at(x, y) {
+    const box = await canvas.boundingBox();
     return [box.x + x * box.width / 960, box.y + y * box.height / 680];
   }
   const corners = [[225, 200], [700, 200], [650, 475], [465, 395], [250, 480]];
   const before = await canvas.screenshot();
   const beginDrawing = performance.now();
   for (let i = 0; i < corners.length; i++) {
-    await page.mouse.move(...at(...corners[i]));
+    await page.mouse.move(...await at(...corners[i]));
     await page.mouse.down();
-    await page.mouse.move(...at(...corners[(i + 1) % corners.length]), { steps: 4 });
+    await page.mouse.move(...await at(...corners[(i + 1) % corners.length]), { steps: 4 });
     await page.mouse.up();
   }
   await page.waitForFunction(() => {
@@ -58,7 +58,7 @@ try {
   assert.ok(!(await canvas.screenshot()).equals(before));
   console.log("Pointer drawing to rendered surface ms:", Math.round(performance.now() - beginDrawing));
 
-  await page.mouse.click(...at(28, 17));
+  await page.mouse.click(...await at(29, 20));
   await page.waitForTimeout(650);
   await page.screenshot({ path: artifactFolder + "/modelador-raio-linux.png", fullPage: true });
   await page.keyboard.press("Control+a");
@@ -66,7 +66,7 @@ try {
   await page.keyboard.press("Enter");
   await page.waitForTimeout(1600);
   await page.screenshot({ path: artifactFolder + "/modelador-linux-novnc.png", fullPage: true });
-  await page.mouse.click(...at(60, 17));
+  await page.mouse.click(...await at(65, 20));
   const downloading = page.waitForEvent("download", { timeout: 10_000 });
   downloading.catch(() => {});
   await page.getByRole("button", { name: "Baixar JSON" }).click();
