@@ -1,0 +1,46 @@
+name: Academic modeler rendering lab
+
+on:
+  push:
+    branches: [portfolio/modeler-native-lab]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-rendering:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Build a laboratory image from the academic snapshot
+        run: |
+          mkdir academic
+          git archive 6c97636 | tar -x -C academic
+          find academic -type d -name __pycache__ -prune -exec rm -rf {} +
+          docker build -f remote-lab/Dockerfile -t modeler-render-lab .
+      - name: Run OpenGL and geometry checks without cloud constraints
+        run: |
+          docker run --rm --cap-drop=ALL --security-opt=no-new-privileges --network=none modeler-render-lab --verify
+      - name: Run the same model at 0.1 CPU and 512 MB
+        run: |
+          docker run --name modeler-limited --cpus=0.1 --memory=512m --memory-swap=512m --cap-drop=ALL --security-opt=no-new-privileges --network=none modeler-render-lab --verify
+          docker inspect modeler-limited --format 'OOM={{.State.OOMKilled}} Exit={{.State.ExitCode}}'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Serve the original Qt window on runner loopback and test it in Chromium
+        run: |
+          docker run -d --name modeler-browser --cpus=0.1 --memory=512m --memory-swap=512m --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:6080:6080 modeler-render-lab
+          node remote-lab/check-browser.mjs
+          docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}} {{.NetIO}}' modeler-browser
+      - name: Collect diagnostics
+        if: always()
+        run: docker logs modeler-browser || true

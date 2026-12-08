@@ -1,0 +1,23 @@
+FROM python:3.12-slim-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    fonts-dejavu-core libdbus-1-3 libegl1 libfontconfig1 libgl1 libgl1-mesa-dri libglu1-mesa \
+    libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+    libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 \
+    novnc websockify x11-utils x11vnc xauth xvfb \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt /tmp/requirements-modeler.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-modeler.txt \
+    && useradd --create-home --uid 10001 modeler \
+    && install -d -o modeler -g modeler /session
+
+COPY academic /opt/academic
+COPY scripts/academic-window.py /opt/modeler/academic-window.py
+COPY scripts/check-academic-render.py /opt/modeler/check-academic-render.py
+COPY remote-lab/start.sh /opt/modeler/start.sh
+
+USER modeler
+ENV DISPLAY=:99 QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1
+EXPOSE 6080
+ENTRYPOINT ["/bin/sh", "/opt/modeler/start.sh"]
