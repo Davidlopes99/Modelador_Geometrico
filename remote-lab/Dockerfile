@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt /tmp/requirements-modeler.txt
-RUN pip install --no-cache-dir -r /tmp/requirements-modeler.txt \
+RUN pip install --no-cache-dir -r /tmp/requirements-modeler.txt aiohttp==3.14.5 \
     && useradd --create-home --uid 10001 modeler \
     && install -d -m 1777 /tmp/.X11-unix \
     && install -d -o modeler -g modeler /session
@@ -17,8 +17,11 @@ COPY academic /opt/academic
 COPY scripts/academic-window.py /opt/modeler/academic-window.py
 COPY scripts/check-academic-render.py /opt/modeler/check-academic-render.py
 COPY remote-lab/start.sh /opt/modeler/start.sh
+COPY remote-lab/serve.py /opt/modeler/serve.py
+COPY remote-lab/viewer /opt/modeler/viewer
 
 USER modeler
 ENV DISPLAY=:99 QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1
 EXPOSE 6080
 ENTRYPOINT ["/bin/sh", "/opt/modeler/start.sh"]
+CMD ["--serve"]

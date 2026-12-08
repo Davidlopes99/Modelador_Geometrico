@@ -1,12 +1,14 @@
 """Start the unmodified academic Qt window on a dedicated virtual display."""
 
 import os
+from math import ceil, isfinite
 from pathlib import Path
 import sys
 
 from OpenGL.GL import GL_RENDERER, glGetString
 from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import QAction, QApplication
+from PyQt5.QtCore import QTimer
+from PyQt5.QtWidgets import QAction, QApplication, QMessageBox, QToolBar
 
 
 project = Path(sys.argv[1]).resolve()
@@ -22,6 +24,40 @@ for action in window.findChildren(QAction):
     icon = {"particulas": "radius.png", "saveJson": "json.png"}.get(action.text())
     if icon:
         action.setIcon(QIcon(str(project / "icons" / icon)))
+
+if os.environ.get("MODELER_PUBLIC_SESSION") == "1":
+    original_calc = window.model.calcMesh
+
+    def bounded_mesh(model, step):
+        candidates = 0
+        if not isfinite(step) or step < 1:
+            candidates = 3001
+        for patch in model.getPatches() if candidates == 0 else ():
+            points = patch.getPoints()
+            xs = [point.getX() for point in points]
+            ys = [point.getY() for point in points]
+            candidates += ceil((max(xs) - min(xs)) / step) * ceil((max(ys) - min(ys)) / step)
+            if candidates > 3000:
+                break
+        if candidates > 3000:
+            QTimer.singleShot(0, lambda: QMessageBox.information(window, "Malha", "Use um raio maior nesta sessão online."))
+            return
+        original_calc(model, step)
+
+    window.model.calcMesh = bounded_mesh
+    window.textBox.r_value = 100.0
+    window.textBox.boxR.setText("100")
+    window.textBox.move(30, 60)
+    toolbar = window.findChild(QToolBar)
+    toolbar.actionTriggered.disconnect(window.tbpressed)
+
+    def handle_action(action):
+        if action.text() == "saveJson":
+            window.model.saveMesh(600, 7850, 210000000000.0, 0.00004)
+        else:
+            window.tbpressed(action)
+
+    toolbar.actionTriggered.connect(handle_action)
 window.show()
 app.processEvents()
 assert window.canvas.isValid(), "OpenGL context creation failed"

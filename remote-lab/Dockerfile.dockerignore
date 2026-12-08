@@ -7,3 +7,6 @@
 !scripts/check-academic-render.py
 !remote-lab/
 !remote-lab/start.sh
+!remote-lab/serve.py
+!remote-lab/viewer/
+!remote-lab/viewer/**

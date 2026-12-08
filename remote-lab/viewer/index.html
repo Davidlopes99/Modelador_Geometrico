@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Geometric Modeler · Python and OpenGL</title>
+  <link rel="stylesheet" href="/viewer/style.css">
+  <script type="module" src="/viewer/app.js"></script>
+</head>
+<body>
+  <main>
+    <h1 id="title">Geometric Modeler</h1>
+    <p id="guide">Draw a closed outline by dragging one segment at a time. Set the radius with the first toolbar icon and export with the second.</p>
+    <section id="workspace">
+      <div id="toolbar">
+        <button id="start" type="button">Start session</button>
+        <button id="fullscreen" type="button">Full screen</button>
+        <button id="export" type="button" disabled>Download JSON</button>
+        <button id="end" type="button" disabled>End session</button>
+      </div>
+      <p id="status" role="status">The original Qt window opens here.</p>
+      <div id="display" aria-label="Modeler desktop application"></div>
+    </section>
+    <p id="about">The academic application runs in Python, PyQt5 and OpenGL on a Linux server. Each session gets a fresh model and lasts up to three minutes.</p>
+  </main>
+</body>
+</html>

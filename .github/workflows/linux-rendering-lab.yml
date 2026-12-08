@@ -42,9 +42,15 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Serve the original Qt window on runner loopback and test it in Chromium
         run: |
-          docker run -d --name modeler-browser --cpus=0.1 --memory=512m --memory-swap=512m --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:6080:6080 modeler-render-lab
-          node remote-lab/check-browser.mjs
+          docker run -d --name modeler-browser --init --cpus=0.1 --memory=512m --memory-swap=512m --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:6080:6080 modeler-render-lab --serve
+          node remote-lab/check-session.mjs
           docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}} {{.NetIO}}' modeler-browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modeler-linux-browser-captures
+          path: modeler-render-report
+          if-no-files-found: ignore
       - name: Collect diagnostics
         if: always()
         run: docker logs modeler-browser || true

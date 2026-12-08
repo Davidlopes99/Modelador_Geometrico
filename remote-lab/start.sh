@@ -1,7 +1,12 @@
 #!/bin/sh
 set -eu
 
-export XAUTHORITY=/session/.Xauthority
+if [ "${1:-}" = "--serve" ]; then
+    exec python /opt/modeler/serve.py
+fi
+
+session="${MODELER_SESSION_DIR:-/session}"
+export XAUTHORITY="$session/.Xauthority"
 touch "$XAUTHORITY"
 chmod 600 "$XAUTHORITY"
 xauth add "$DISPLAY" . "$(mcookie)"
@@ -24,17 +29,19 @@ until xdpyinfo >/dev/null 2>&1; do
     sleep 0.1
 done
 
-cp -R /opt/academic/. /session/
+cp -R /opt/academic/. "$session/"
 if [ "${1:-}" = "--verify" ]; then
     python /opt/modeler/check-academic-render.py --project /session --output /session/results
     cat /session/results/academic.json
     exit 0
 fi
 
-python /opt/modeler/academic-window.py /session &
+python /opt/modeler/academic-window.py "$session" &
 app_pid=$!
 x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -localhost -rfbport 5900 -forever -nopw -nosel -quiet &
 vnc_pid=$!
-websockify --web /usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900 &
-proxy_pid=$!
+if [ "${1:-}" != "--session" ]; then
+    websockify --web /usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900 &
+    proxy_pid=$!
+fi
 wait "$app_pid"
