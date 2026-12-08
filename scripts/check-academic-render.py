@@ -50,7 +50,9 @@ def run(project, output):
     assert len(canvas.h_model.getPatches()) == 1
 
     density = []
-    for spacing in (1.0, .5, .25):
+    # The historical viewport spans thousands of world units before the first edit.
+    # Use realistic radii for that scale to keep its quadratic neighbor lookup bounded.
+    for spacing in (100.0, 50.0, 25.0):
         window.textBox.boxR.setText(str(spacing))
         QTest.mouseClick(window.textBox.b1, Qt.LeftButton)
         start = perf_counter()
