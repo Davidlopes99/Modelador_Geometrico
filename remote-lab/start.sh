@@ -19,6 +19,7 @@ cleanup() {
     for pid in "$proxy_pid" "$vnc_pid" "$app_pid" "$xvfb_pid"; do
         [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
     done
+    wait || true
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
@@ -38,7 +39,7 @@ fi
 
 python /opt/modeler/academic-window.py "$session" &
 app_pid=$!
-x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -localhost -rfbport 5900 -forever -nopw -nosel -quiet &
+x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -localhost -rfbport "${MODELER_VNC_PORT:-5900}" -forever -nopw -nosel -quiet &
 vnc_pid=$!
 if [ "${1:-}" != "--session" ]; then
     websockify --web /usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900 &

@@ -89,8 +89,17 @@ try {
   await page.evaluate(() => document.exitFullscreen());
   await page.getByRole("button", { name: "Encerrar sessão" }).click();
   await page.getByRole("status").filter({ hasText: "Sessão encerrada." }).waitFor();
+  await second.bringToFront();
+  const admission = second.waitForResponse(response => response.url().endsWith("/session/start"));
   await second.getByRole("button", { name: "Start session" }).click();
-  await second.getByRole("status").filter({ hasText: "Session connected." }).waitFor({ timeout: 40_000 });
+  assert.equal((await admission).status(), 201);
+  const secondStatus = second.getByRole("status");
+  try {
+    await secondStatus.filter({ hasText: "Session connected." }).waitFor({ timeout: 30_000 });
+  } catch (error) {
+    console.error("Second visitor status:", await secondStatus.textContent());
+    throw error;
+  }
   await second.getByRole("button", { name: "Download JSON" }).click();
   await second.getByRole("status").filter({ hasText: "Generate a mesh" }).waitFor();
   await second.getByRole("button", { name: "End session" }).click();

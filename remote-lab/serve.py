@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import secrets
 import signal
+import socket
 from tempfile import TemporaryDirectory
 from time import monotonic
 
@@ -26,6 +27,7 @@ class Session:
     storage: TemporaryDirectory
     worker: asyncio.subprocess.Process
     expires: float
+    port: int
     connected: bool = False
 
 
@@ -47,15 +49,19 @@ class Broker:
                 raise web.HTTPConflict(text="The modeler is in use.")
             storage = TemporaryDirectory(prefix="modeler-", dir="/session")
             try:
+                with socket.socket() as address:
+                    address.bind(("127.0.0.1", 0))
+                    port = address.getsockname()[1]
                 worker = await asyncio.create_subprocess_exec(
                     "/bin/sh", "/opt/modeler/start.sh", "--session", start_new_session=True,
-                    env={**os.environ, "HOME": storage.name, "MODELER_SESSION_DIR": storage.name, "MODELER_PUBLIC_SESSION": "1"},
+                    env={**os.environ, "HOME": storage.name, "MODELER_SESSION_DIR": storage.name,
+                         "MODELER_PUBLIC_SESSION": "1", "MODELER_VNC_PORT": str(port)},
                 )
             except BaseException:
                 storage.cleanup()
                 raise
             token = secrets.token_urlsafe(32)
-            session = Session(token, storage, worker, monotonic() + SESSION_SECONDS)
+            session = Session(token, storage, worker, monotonic() + SESSION_SECONDS, port)
             self.session = session
             asyncio.create_task(self.expire(session))
         return web.json_response({"token": token, "seconds": SESSION_SECONDS}, status=201, headers={"Cache-Control": "no-store"})
@@ -108,7 +114,7 @@ class Broker:
             async with asyncio.timeout(20):
                 while True:
                     try:
-                        reader, writer = await asyncio.open_connection("127.0.0.1", 5900)
+                        reader, writer = await asyncio.open_connection("127.0.0.1", session.port)
                         break
                     except OSError:
                         if session.worker.returncode is not None:
