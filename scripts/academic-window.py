@@ -8,7 +8,7 @@ import sys
 
 from OpenGL.GL import GL_RENDERER, glGetString
 from PyQt5.QtGui import QIcon
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import QEvent, QObject, Qt, QTimer
 from PyQt5.QtWidgets import QAction, QApplication, QMessageBox, QToolBar
 
 
@@ -28,6 +28,16 @@ for action in window.findChildren(QAction):
 
 public_session = os.environ.get("MODELER_PUBLIC_SESSION") == "1"
 if public_session:
+    class RemotePointerRelease(QObject):
+        def eventFilter(self, canvas, event):
+            if (event.type() == QEvent.MouseButtonRelease and canvas.m_buttonPressed
+                    and not canvas.isPanAllowed):
+                # A remote viewer can coalesce motions before delivering the release.
+                canvas.m_pt1 = event.pos()
+            return False
+
+    pointer_release = RemotePointerRelease(window.canvas)
+    window.canvas.installEventFilter(pointer_release)
     original_calc = window.model.calcMesh
 
     def bounded_mesh(model, step):
@@ -48,6 +58,7 @@ if public_session:
 
     window.model.calcMesh = bounded_mesh
     window.textBox.setParent(window, Qt.Widget)
+    window.textBox.hide()
     window.textBox.setStyleSheet("background: #eeeeee; color: #1e1e1e;")
     window.textBox.r_value = 100.0
     window.textBox.boxR.setText("100")
