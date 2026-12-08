@@ -13,7 +13,7 @@ from time import monotonic
 from aiohttp import WSMsgType, web
 
 PORT = int(os.environ.get("PORT", "6080"))
-ORIGIN = os.environ.get("MODELER_ORIGIN", f"http://127.0.0.1:{PORT}").rstrip("/")
+ORIGIN = (os.environ.get("MODELER_ORIGIN") or os.environ.get("RENDER_EXTERNAL_URL") or f"http://127.0.0.1:{PORT}").rstrip("/")
 VIEWER = Path("/opt/modeler/viewer")
 NOVNC = Path("/usr/share/novnc")
 SESSION_SECONDS = 180
@@ -176,6 +176,7 @@ def make_application():
     app.router.add_static("/viewer", VIEWER)
     app.router.add_static("/core", NOVNC / "core")
     app.router.add_static("/vendor", NOVNC / "vendor")
+    app.router.add_get("/notices/novnc", lambda request: web.FileResponse(Path("/usr/share/doc/novnc/copyright")))
     app.router.add_post("/session/start", broker.start)
     app.router.add_post("/session/end", broker.end)
     app.router.add_get("/session/export", broker.download)

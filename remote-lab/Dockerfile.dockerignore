@@ -1,7 +1,5 @@
 **
 !requirements.txt
-!academic/
-!academic/**
 !scripts/
 !scripts/academic-window.py
 !scripts/check-academic-render.py

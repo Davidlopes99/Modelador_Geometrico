@@ -25,6 +25,8 @@ if (pt) {
     status.textContent = "A janela original do Qt abre aqui.";
     display.setAttribute("aria-label", "Aplicação desktop do Modelador");
     byId("about").textContent = "A aplicação acadêmica roda em Python, PyQt5 e OpenGL no Linux. Cada sessão começa com um modelo novo e dura até três minutos.";
+    document.querySelector('a[href="/notices/novnc"]').textContent = "Licenças do noVNC";
+    document.querySelector('a[href="https://packages.debian.org/bookworm/novnc"]').textContent = "Código-fonte do noVNC";
 }
 
 function authenticated(path, method = "GET") {

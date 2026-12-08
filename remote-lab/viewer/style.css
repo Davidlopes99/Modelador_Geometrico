@@ -4,6 +4,7 @@ body { margin: 0; }
 main { width: min(1050px, 100% - 1.5rem); margin: 1rem auto; }
 h1 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; }
 p { max-width: 76ch; color: #bdd0c6; margin: .45rem 0 .9rem; }
+a { color: #a1efd0; }
 #workspace { border: 1px solid #42514b; border-radius: .6rem; overflow: hidden; background: #101514; }
 #workspace:fullscreen { display: flex; flex-direction: column; }
 #toolbar { display: flex; flex-wrap: wrap; gap: .5rem; padding: .65rem; }

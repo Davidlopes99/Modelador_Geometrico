@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM python:3.12-slim-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -13,7 +14,11 @@ RUN pip install --no-cache-dir -r /tmp/requirements-modeler.txt aiohttp==3.14.5 
     && install -d -m 1777 /tmp/.X11-unix \
     && install -d -o modeler -g modeler /session
 
-COPY academic /opt/academic
+ADD --checksum=sha256:0640b1012f268d4aefa7a01521d2b68ac76bf4045c1352182fc57d8523337412 https://codeload.github.com/Davidlopes99/Modelador_Geometrico/tar.gz/6c9763608d7acafc4e5b581fc739ca917607aa55 /tmp/academic.tar.gz
+RUN mkdir -p /opt/academic \
+    && tar -xzf /tmp/academic.tar.gz --strip-components=1 -C /opt/academic \
+    && find /opt/academic -type d -name __pycache__ -prune -exec rm -rf {} + \
+    && rm /tmp/academic.tar.gz
 COPY scripts/academic-window.py /opt/modeler/academic-window.py
 COPY scripts/check-academic-render.py /opt/modeler/check-academic-render.py
 COPY remote-lab/start.sh /opt/modeler/start.sh

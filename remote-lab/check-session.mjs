@@ -59,9 +59,13 @@ try {
   console.log("Pointer drawing to rendered surface ms:", Math.round(performance.now() - beginDrawing));
 
   await page.mouse.click(...at(28, 17));
-  await page.waitForTimeout(1100);
-  await page.mouse.click(...at(124, 139));
-  await page.waitForTimeout(1100);
+  await page.waitForTimeout(650);
+  await page.screenshot({ path: artifactFolder + "/modelador-raio-linux.png", fullPage: true });
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("100");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(1600);
+  await page.screenshot({ path: artifactFolder + "/modelador-linux-novnc.png", fullPage: true });
   await page.mouse.click(...at(60, 17));
   const downloading = page.waitForEvent("download", { timeout: 10_000 });
   downloading.catch(() => {});
@@ -71,7 +75,6 @@ try {
   assert.equal(exportFile.coords.length, exportFile.connection_map.length);
   console.log("Nodes exported through the original model:", exportFile.coords.length);
 
-  await page.screenshot({ path: artifactFolder + "/modelador-linux-novnc.png", fullPage: true });
   await page.getByRole("button", { name: "Tela cheia" }).click();
   await page.waitForFunction(() => Boolean(document.fullscreenElement));
   await page.evaluate(() => document.exitFullscreen());

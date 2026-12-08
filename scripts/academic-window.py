@@ -48,6 +48,7 @@ if os.environ.get("MODELER_PUBLIC_SESSION") == "1":
     window.textBox.r_value = 100.0
     window.textBox.boxR.setText("100")
     window.textBox.move(30, 60)
+    window.textBox.boxR.returnPressed.connect(window.textBox.onConfClicked)
     toolbar = window.findChild(QToolBar)
     toolbar.actionTriggered.disconnect(window.tbpressed)
 
@@ -56,6 +57,8 @@ if os.environ.get("MODELER_PUBLIC_SESSION") == "1":
             window.model.saveMesh(600, 7850, 210000000000.0, 0.00004)
         else:
             window.tbpressed(action)
+            window.textBox.boxR.setFocus()
+            window.textBox.boxR.selectAll()
 
     toolbar.actionTriggered.connect(handle_action)
 window.show()
