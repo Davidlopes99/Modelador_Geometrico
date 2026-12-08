@@ -10,13 +10,18 @@ export XAUTHORITY="$session/.Xauthority"
 touch "$XAUTHORITY"
 chmod 600 "$XAUTHORITY"
 xauth add "$DISPLAY" . "$(mcookie)"
-Xvfb "$DISPLAY" -screen 0 960x680x24 -nolisten tcp -auth "$XAUTHORITY" &
+if [ "${1:-}" = "--verify" ]; then
+    Xvfb "$DISPLAY" -screen 0 960x680x24 -nolisten tcp -auth "$XAUTHORITY" &
+else
+    Xtigervnc "$DISPLAY" -geometry 960x680 -depth 24 -nolisten tcp -auth "$XAUTHORITY" \
+        -localhost -rfbport "${MODELER_VNC_PORT:-5900}" -SecurityTypes None \
+        -AcceptCutText=0 -SendCutText=0 -FrameRate 15 -ZlibLevel 1 &
+fi
 xvfb_pid=$!
 app_pid=
-vnc_pid=
 proxy_pid=
 cleanup() {
-    for pid in "$proxy_pid" "$vnc_pid" "$app_pid" "$xvfb_pid"; do
+    for pid in "$proxy_pid" "$app_pid" "$xvfb_pid"; do
         [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
     done
     wait || true
@@ -39,10 +44,6 @@ fi
 
 python /opt/modeler/academic-window.py "$session" &
 app_pid=$!
-# Prioritize input on the small free instance. Send the frame after the drag.
-x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -localhost -rfbport "${MODELER_VNC_PORT:-5900}" \
-    -forever -nopw -nosel -allinput -nodragging -nowireframe -noscrollcopyrect -wait 80 -defer 35 -quiet &
-vnc_pid=$!
 if [ "${1:-}" != "--session" ]; then
     websockify --web /usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900 &
     proxy_pid=$!

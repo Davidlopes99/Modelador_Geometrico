@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-dejavu-core libdbus-1-3 libegl1 libfontconfig1 libgl1 libgl1-mesa-dri libglu1-mesa \
     libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
     libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 \
-    novnc websockify x11-utils x11vnc xauth xdotool xvfb \
+    novnc tigervnc-standalone-server websockify x11-utils xauth xdotool xvfb \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt /tmp/requirements-modeler.txt
