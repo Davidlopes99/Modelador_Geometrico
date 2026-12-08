@@ -39,7 +39,9 @@ fi
 
 python /opt/modeler/academic-window.py "$session" &
 app_pid=$!
-x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -localhost -rfbport "${MODELER_VNC_PORT:-5900}" -forever -nopw -nosel -quiet &
+# Prioritize input on the small free instance. Send the frame after the drag.
+x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -localhost -rfbport "${MODELER_VNC_PORT:-5900}" \
+    -forever -nopw -nosel -allinput -nodragging -nowireframe -noscrollcopyrect -wait 80 -defer 35 -quiet &
 vnc_pid=$!
 if [ "${1:-}" != "--session" ]; then
     websockify --web /usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900 &
