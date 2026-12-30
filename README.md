@@ -1,15 +1,26 @@
 # Geometric Modeler
 
-Geometric Modeler is a Python desktop application for drawing planar outlines, filling their regions with a regular grid and exporting the resulting node graph. The original project was developed for the Scientific Programming course at Universidade Federal Fluminense (UFF).
+Geometric Modeler is a Python desktop application (PyQt5 and OpenGL) for drawing planar polygon outlines, filling their interior regions with a regular grid via half-edge topology and ray-casting, and exporting the resulting node graph as JSON. The original project was developed for the Scientific Programming course at Universidade Federal Fluminense (UFF).
 
-**[Open the interactive browser demo](https://davidlopes99.github.io/Modelador_Geometrico/)** · [Desktop build and distribution notes](PACKAGING.md)
+**[Launch the original Python/PyQt5/OpenGL app (Render Free)](https://modelador-geometrico.onrender.com/)** · [Portfolio case study](https://davidlopes99.github.io/projetos/modelador-geometrico/) · [Secondary JavaScript web adaptation (GitHub Pages)](https://davidlopes99.github.io/Modelador_Geometrico/) · [Desktop build notes](PACKAGING.md)
 
 ![OpenGL desktop viewport showing a concave outline, its mesh and controls](images/desktop-concave.png)
 
+## Live demonstrations
+
+1. **Primary — Original Python, PyQt5 & OpenGL application ([modelador-geometrico.onrender.com](https://modelador-geometrico.onrender.com/)):** runs the real academic desktop program inside an isolated Linux/noVNC session per visitor. Start a session, draw a closed contour segment by segment, set the mesh spacing using the first toolbar icon, and export the node graph as JSON.
+2. **Secondary — JavaScript browser adaptation ([davidlopes99.github.io/Modelador_Geometrico](https://davidlopes99.github.io/Modelador_Geometrico/)):** a lightweight, AI-assisted Canvas 2D port hosted on GitHub Pages for immediate inspection with no cold start. It is explicitly labeled as a secondary adaptation, not the original desktop program.
+
+### Free-tier hosting limitations (Render Free)
+
+- **Cold start after inactivity:** the Render Free container sleeps when idle; the first visit after sleep can take roughly 30–60+ seconds before the web wrapper responds. No artificial keep-alive pings are used.
+- **Session cap and isolation:** each visitor receives an independent session lasting up to 3 minutes; sessions can be ended manually at any time via **End session / Encerrar sessão**.
+- **Remote rendering:** streaming OpenGL over noVNC adds network latency compared to running locally via Python 3.12. For crisp zero-latency interaction, run the desktop app locally from source below.
+
 ## Explore a mesh
 
-- **Browser.** Load a rectangle, triangle, concave polygon or divided rectangle, or enter a custom simple polygon. Change the grid spacing, rotate the planar view, zoom, toggle surface triangles and inspect vertex, connection and face counts. Export the node graph as JSON.
-- **Desktop.** Load a preset or drag segments to draw a contour. Nearby endpoints snap together. Use **Gerar malha** to generate the mesh and **Exportar JSON** to save it. Right-drag or use **Mover vista** to pan, scroll to zoom, or press **F** to frame the drawing. Undo/redo use the desktop topology controller.
+- **Original Desktop (local or Render).** Load a preset or drag segments to draw a contour. Nearby endpoints snap together. Use **Gerar malha** (or the first toolbar icon in the academic UI) to generate the mesh and **Exportar JSON** to save it. Right-drag or use **Mover vista** to pan, scroll to zoom, or press **F** to frame the drawing. Undo/redo use the desktop topology controller.
+- **Secondary JavaScript adaptation.** Load a rectangle, triangle, concave polygon, or divided rectangle, or enter a custom simple polygon. Adjust the grid spacing, rotate the planar camera view, zoom, toggle surface triangles, inspect vertex/connection/face counts, and export the node graph as JSON.
 
 [Triangle in the desktop app](images/desktop-triangle.png) · [Browser viewport](images/browser.png)
 

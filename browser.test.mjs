@@ -9,6 +9,7 @@ const base = new URL('./docs/', import.meta.url);
 const types = {
   'index.html':'text/html',
   'style.css':'text/css',
+  'favicon.svg':'image/svg+xml',
   'app.mjs':'text/javascript',
   'mesh.mjs':'text/javascript',
   'presets.json':'application/json',
