@@ -14,7 +14,7 @@ Geometric Modeler is a Python desktop application (PyQt5 and OpenGL) for drawing
 ### Free-tier hosting limitations (Render Free)
 
 - **Cold start after inactivity:** the Render Free container sleeps when idle; the first visit after sleep can take roughly 30–60+ seconds before the web wrapper responds. No artificial keep-alive pings are used.
-- **Session cap and isolation:** each visitor receives an independent session lasting up to 3 minutes; sessions can be ended manually at any time via **End session / Encerrar sessão**.
+- **Session cap and isolation:** the free 512 MB container serves one active isolated session at a time (up to 3 minutes each), returning a clear busy notice if another visitor is currently connected; sessions can be ended manually at any time via **End session / Encerrar sessão**, and each new session starts with a clean empty model.
 - **Remote rendering:** streaming OpenGL over noVNC adds network latency compared to running locally via Python 3.12. For crisp zero-latency interaction, run the desktop app locally from source below.
 
 ## Explore a mesh
