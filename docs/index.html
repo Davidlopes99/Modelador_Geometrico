@@ -4,22 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101923">
-  <meta name="description" content="Generate and inspect a planar grid mesh with the browser companion to the Geometric Modeler.">
-  <title>Geometric Modeler · Mesh Explorer</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Secondary JavaScript browser adaptation of the Geometric Modeler (UFF Python/PyQt5/OpenGL project) for generating and exporting planar grid meshes.">
+  <link rel="canonical" href="https://davidlopes99.github.io/Modelador_Geometrico/">
+  <title>Geometric Modeler · Mesh Explorer (Web Adaptation)</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <a class="skip" href="#viewer">Skip to mesh viewer</a>
   <header class="top frame">
     <div class="brand"><span aria-hidden="true" class="mark">⌗</span><span>Geometric Modeler</span></div>
-    <a href="https://github.com/Davidlopes99/Modelador_Geometrico">Source on GitHub ↗</a>
+    <nav class="top-links" aria-label="Project links">
+      <a href="https://modelador-geometrico.onrender.com/">Original Python/OpenGL app ↗</a>
+      <a href="https://davidlopes99.github.io/projetos/modelador-geometrico/">Case study ↗</a>
+      <a href="https://github.com/Davidlopes99/Modelador_Geometrico">Source on GitHub ↗</a>
+    </nav>
   </header>
   <main class="frame">
     <section class="intro">
-      <p class="eyebrow">Computational geometry</p>
+      <p class="eyebrow">Computational geometry · Secondary JavaScript adaptation</p>
       <h1>Mesh Explorer</h1>
-      <p>Turn a polygon outline into a structured grid. Inspect its connections and export the resulting mesh as JSON.</p>
+      <p>Turn a polygon outline into a structured grid, inspect its connections, and export the resulting mesh as JSON. This browser companion is a secondary AI-assisted JavaScript adaptation for instant preview; the <a href="https://modelador-geometrico.onrender.com/">original Python, PyQt5, and OpenGL application</a> is hosted separately on Render.</p>
     </section>
     <div class="workbench">
       <section class="panel" aria-labelledby="control-title">
@@ -70,7 +75,7 @@
       <p>The browser companion adapts the desktop mesh algorithm to JavaScript. Camera rotation only changes the view. Surface triangles are a visualization of the outline and are separate from the exported node graph.</p>
     </section>
   </main>
-  <footer class="frame">Based on a Scientific Programming project at Universidade Federal Fluminense (UFF).</footer>
+  <footer class="frame">Secondary JavaScript adaptation of a Scientific Programming project at Universidade Federal Fluminense (UFF). <a href="https://modelador-geometrico.onrender.com/">Run the original Python/OpenGL app ↗</a> · <a href="https://davidlopes99.github.io/projetos/modelador-geometrico/">Portfolio case study ↗</a></footer>
   <script type="module" src="./app.mjs"></script>
 </body>
 </html>
